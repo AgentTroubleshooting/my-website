@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d25">
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-95XB1RSQFD"></script>
   <script>
@@ -9,109 +12,155 @@
     gtag('js', new Date());
     gtag('config', 'G-95XB1RSQFD');
   </script>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Agent Troubleshooting – Seoudi Dashboard</title>
-  <link rel="stylesheet" href="styles.css" />
-
-  <style>
-    .invalid{border-color:#ef4444 !important; box-shadow:0 0 0 3px rgba(239,68,68,.12) !important;}
-  </style>
+  <title>Ticket Maker | تذاكر شكاوى سعودي سوبر ماركت</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
-<body class="rtl">
-  <!-- Sidebar Drafts (fixed, collapsible) -->
-  <aside id="draftsSidebar" class="drafts collapsed" aria-label="Drafts">
-    <div class="drafts-header">
-      <button id="draftsToggle" class="toggle" title="Show/Hide">❯</button>
-      <span class="title">Drafts</span>
-      <input id="draftsSearch" class="search" type="search" placeholder="ابحث برقم العميل" />
-    </div>
-    <ul id="draftsList" class="drafts-list"></ul>
-  </aside>
-
-  <!-- Header (Sticky) -->
-  <header class="header sticky">
-    <div class="header-left">
-      <div class="prepared-left">Prepared By: <strong>Passant Sayed</strong></div>
-    </div>
-
-    <div class="header-center">
-      <div class="prepared store">Agent Troubleshooting</div>
-      <div class="prepared product">Seoudi Supermarket</div>
-    </div>
-
-    <!-- Theme swatches -->
-    <div class="header-tools">
-      <div class="theme-switcher" aria-label="Change theme">
-        <button class="swatch green"    data-swatch="green"    title="Green"></button>
-        <button class="swatch mid"      data-swatch="mid"      title="Mid Green"></button>
-        <button class="swatch mint"     data-swatch="blue"     title="Mint"></button>
-        <button class="swatch violet"   data-swatch="violet"   title="Violet"></button>
-        <button class="swatch peach"    data-swatch="peach"    title="Peach"></button>
-        <button class="swatch lavender" data-swatch="lavender" title="Lavender"></button>
-        <button class="swatch sand"     data-swatch="sand"     title="Sand"></button>
-        <button class="swatch orange"   data-swatch="orange"   title="Orange"></button>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#" aria-label="العودة إلى أعلى الصفحة">
+        <span class="brand-mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v2m0 3v2m0 3v2"/></svg></span>
+        <span class="brand-name"><strong dir="ltr">Ticket Maker</strong><small>سعودي سوبر ماركت</small></span>
+      </a>
+      <div class="header-actions">
+        <details class="theme-picker">
+          <summary class="icon-button" aria-label="ألوان الواجهة" title="ألوان الواجهة"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a1.8 1.8 0 0 0 1.4-2.9 1.7 1.7 0 0 1 1.4-2.7h1.5A3.2 3.2 0 0 0 21 12a9 9 0 0 0-9-9Z"/><path d="M7.5 12h.01M9 7.5h.01m5 0h.01m3.5 3h.01" stroke-width="2.8"/></svg></summary>
+          <div class="theme-menu" aria-label="ألوان الواجهة">
+            <strong>ألوان الواجهة</strong>
+            <div class="swatches">
+              <button class="swatch" type="button" data-swatch="green" title="أخضر صنوبر" aria-label="أخضر صنوبر" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="mid" title="أخضر" aria-label="أخضر" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="blue" title="فيروزي" aria-label="فيروزي" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="violet" title="بنفسجي" aria-label="بنفسجي" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="peach" title="مرجاني" aria-label="مرجاني" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="lavender" title="لافندر" aria-label="لافندر" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="sand" title="رملي" aria-label="رملي" aria-pressed="false"></button>
+              <button class="swatch" type="button" data-swatch="orange" title="برتقالي" aria-label="برتقالي" aria-pressed="false"></button>
+            </div>
+          </div>
+        </details>
+        <button class="button button-neutral" id="draftsOpen" type="button" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>المسودات</span></button>
       </div>
     </div>
   </header>
 
-  <main class="grid">
-    <!-- يسار: الخلاصة فقط -->
-    <section class="col-left">
-      <article id="miniSummaryCard" class="card p-card mini-sticky">
-        <h3 class="card-title" data-ico="🗂️">الخلاصة</h3>
-        <div id="miniSummary"></div>
-        <div class="row mt12" style="justify-content:flex-end; gap:10px;">
-          <button id="copyMiniBtn" class="seg">نسخ الخلاصة</button>
-          <button id="saveDraftBtn" class="seg seg-draft">حفظ Draft</button>
-          <button id="endBtn" class="seg">إنهاء الشكوى</button>
-        </div>
-      </article>
+  <main class="shell page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-art" aria-hidden="true">
+        <img class="hero-image" src="assets/ticket-hero.webp" width="1100" height="733" alt="" fetchpriority="high">
+      </div>
+      <div class="hero-copy">
+        <p class="hero-label"><span></span> خدمة عملاء سعودي سوبر ماركت</p>
+        <h1 id="page-title">إنشاء تذكرة شكوى</h1>
+        <p>اختار نوع الشكوى، اتّبع الخطوات، وانسخ الخلاصة الجاهزة للتذكرة.</p>
+        <a class="button hero-button" href="#complaint-type">اختيار نوع الشكوى <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></a>
+      </div>
     </section>
 
-    <!-- يمين: نوع الشكوى + الأسئلة + المطلوب + (الملاحظات + اسم المنتج من OTA) -->
-    <section class="col-right">
-      <article class="card p-card">
-        <h3 class="card-title" data-ico="📋">نوع الشكوى</h3>
-        <div class="segmented" id="ctypeTabs">
-          <label class="seg"><input type="radio" name="ctype" value="pq" /><span>جودة منتج</span></label>
-          <label class="seg"><input type="radio" name="ctype" value="missing" /><span>عناصر مفقودة</span></label>
-          <label class="seg"><input type="radio" name="ctype" value="wt" /><span>خطأ فردي</span></label>
-          <label class="seg"><input type="radio" name="ctype" value="replacement" /><span>استبدال المنتجات</span></label>
-        </div>
-        <p class="hint mt8">اختر نوع الشكوى لبدء الخطوات.</p>
-      </article>
-
-      <article id="qaCard" class="card p-card" style="display:none">
-        <h3 class="card-title" data-ico="🧩">الأسئلة</h3>
-        <div class="accent-line"></div>
-        <div id="questions"></div>
-      </article>
-
-      <article id="summaryCard" class="card p-card mt16" style="display:block">
-        <h3 class="card-title" data-ico="✅">المطلوب <span class="badge badge-req">هام</span></h3>
-        <div id="summary"></div>
-      </article>
-
-      <!--  -->
-      <article class="card p-card mt16">
-        <h3 class="card-title" data-ico="🧾"></h3>
-        <div class="form-grid">
-          <div class="form-field">
-            <div class="label">اسم المنتج من على OTA <span class="req">*</span></div>
-            <input id="otaProductName" type="text" placeholder="اكتب اسم المنتج كما هو ظاهر على OTA" /></div>
-
-          <div class="form-field" style="grid-column:1/-1;">
-            <div class="label">الملاحظات </div>
-            <textarea id="otherNotes" class="note-field" rows="3"
-              placeholder="برجاء كتابة أي تفاصيل متعلقة بالعميل مثل: التواصل قبل الساعة 11"></textarea>
+    <div class="workspace" data-stage="choose">
+      <section class="workflow" aria-label="إنشاء الشكوى">
+        <article class="panel type-panel" id="complaint-type" aria-labelledby="type-heading">
+          <div class="panel-heading">
+            <span class="heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <div><h2 id="type-heading">نوع الشكوى</h2><p id="type-help">اختار الحالة اللي بتنطبق على طلب العميل.</p></div>
           </div>
-        </div>
-      </article>
-    </section>
+          <div class="category-grid" id="ctypeTabs" role="radiogroup" aria-labelledby="type-heading" aria-describedby="type-help">
+          <label class="category category-green">
+            <input type="radio" name="ctype" value="pq">
+            <span class="category-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-3 7-8.5V5l-7-3-7 3v8.5C5 19 12 22 12 22Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="category-copy"><strong>جودة منتج</strong><small>مشكلة في حالة المنتج أو جودته</small></span>
+            <span class="category-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7-5 5 5 5"/></svg></span>
+          </label>
+          <label class="category category-amber">
+            <input type="radio" name="ctype" value="missing">
+            <span class="category-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 7 8-4 8 4v10l-8 4-8-4Zm0 0 8 4 8-4m-8 4v10m-4-16 8 4"/><path d="M15 15h3"/></svg></span>
+            <span class="category-copy"><strong>عناصر مفقودة</strong><small>منتج ناقص من الطلب</small></span>
+            <span class="category-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7-5 5 5 5"/></svg></span>
+          </label>
+          <label class="category category-coral">
+            <input type="radio" name="ctype" value="wt">
+            <span class="category-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.6 3.1 17a2 2 0 0 0 1.7 3h14.4a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+            <span class="category-copy"><strong>خطأ فردي</strong><small>كمية ناقصة أو عدم اتباع ملاحظة</small></span>
+            <span class="category-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7-5 5 5 5"/></svg></span>
+          </label>
+          <label class="category category-teal">
+            <input type="radio" name="ctype" value="replacement">
+            <span class="category-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg></span>
+            <span class="category-copy"><strong>استبدال المنتجات</strong><small>العميل استلم منتج بديل</small></span>
+            <span class="category-arrow"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7-5 5 5 5"/></svg></span>
+          </label>
+          </div>
+        </article>
+
+        <article id="qaCard" class="panel question-panel" style="display:none" aria-labelledby="questions-heading">
+          <h2 class="card-title" id="questions-heading"><span class="heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 1-4.6-7.2M20 3v6h-6"/><path d="m9 11 2 2 4-4"/></svg></span>أسئلة الحالة</h2>
+          <div id="qaProgress" class="thin-progress" aria-hidden="true"><div class="bar"></div></div>
+          <div id="questions"></div>
+        </article>
+
+        <article id="summaryCard" class="panel requirements-panel" style="display:none" aria-labelledby="requirements-heading">
+          <h2 class="card-title" id="requirements-heading"><span class="heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>الإجراءات المطلوبة</h2>
+          <div id="summary"></div>
+          <a class="button button-neutral jump-to-summary" href="#miniSummaryCard">عرض الخلاصة</a>
+        </article>
+
+        <article class="panel details-panel" aria-labelledby="details-heading">
+          <div class="panel-heading">
+            <span class="heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M9 15l.5-4 7.4-7.4a2.1 2.1 0 0 1 3 3L12.5 14Z"/></svg></span>
+            <div><h2 id="details-heading">بيانات التذكرة</h2><p>بتظهر البيانات دي في الخلاصة اللي هتنسخها.</p></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="otaProductName">اسم المنتج على <bdi>OTA</bdi> <span class="req" aria-hidden="true">*</span></label>
+              <input id="otaProductName" type="text" placeholder="اكتب الاسم زي ما هو ظاهر على OTA" aria-required="true">
+            </div>
+            <div class="form-field">
+              <label for="otherNotes">الملاحظات <span class="optional">اختياري</span></label>
+              <textarea id="otherNotes" rows="3" placeholder="مثال: العميل يفضّل التواصل قبل ١١ صباحًا"></textarea>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <aside class="preview" aria-label="الخلاصة">
+        <article id="miniSummaryCard" class="panel preview-card">
+          <div class="panel-heading preview-heading">
+            <span class="heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="2" width="6" height="5" rx="1.5"/><path d="M8 12h8m-8 4h6"/></svg></span>
+            <div><h2>خلاصة التذكرة</h2><p>بتتحدّث مع اختياراتك.</p></div>
+          </div>
+          <ol class="flow" aria-label="حالة التذكرة">
+            <li data-flow="choose" aria-current="step">النوع</li>
+            <li data-flow="answer">الإجابات</li>
+            <li data-flow="ready">الخلاصة</li>
+          </ol>
+          <div class="preview-empty">
+            <span class="empty-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Zm0 0v6h6M9 13h6m-6 4h6"/></svg></span>
+            <strong>ابدأ باختيار نوع الشكوى</strong>
+            <p>هنا هتظهر الإجابات والإجراءات المطلوبة.</p>
+          </div>
+          <div id="miniSummary"></div>
+          <p id="flowStatus" class="sr-only" role="status"></p>
+          <div class="summary-actions">
+            <button id="copyMiniBtn" class="button button-primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg> نسخ الخلاصة</button>
+            <button id="saveDraftBtn" class="button button-neutral" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12l3 3v13H4V4Zm3 0v6h8V4M8 20v-6h8v6"/></svg> حفظ مسودة</button>
+            <button id="endBtn" class="button button-end" type="button">إنهاء الشكوى</button>
+          </div>
+        </article>
+      </aside>
+    </div>
   </main>
 
-  <footer class="footer-prepared">Prepared By: Passant Sayed</footer>
-  <script src="app.js" defer></script>
+  <dialog id="draftsSidebar" class="drafts" aria-labelledby="drafts-title">
+    <div class="drafts-header">
+      <div class="panel-heading"><span class="heading-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span><h2 id="drafts-title">المسودات</h2></div>
+      <button class="icon-button" id="draftsToggle" type="button" aria-label="إغلاق المسودات"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <label class="sr-only" for="draftsSearch">البحث في المسودات</label>
+    <input id="draftsSearch" type="search" placeholder="ابحث باسم المنتج أو الملاحظات">
+    <ul id="draftsList" class="drafts-list"></ul>
+  </dialog>
+
+  <footer class="shell footer"><span>سعودي سوبر ماركت · <bdi>Ticket Maker</bdi></span><span dir="ltr">Prepared by Passant Sayed</span></footer>
 </body>
 </html>

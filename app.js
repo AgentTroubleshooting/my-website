@@ -45,6 +45,7 @@ function showToast(msg, type='error'){
   const t = document.createElement('div');
   t.className = `toast ${type==='error'?'toast-error':'toast-success'}`;
   t.textContent = msg;
+  t.setAttribute('role', type === 'error' ? 'alert' : 'status');
   document.body.appendChild(t);
   toastTimer = setTimeout(()=>{ t.remove(); }, 3200);
 }
@@ -212,8 +213,8 @@ function radioQuestion({title, name, options}) {
   const wrap = document.createElement('div');
   wrap.className = 'q-block';
   wrap.innerHTML = `
-    <div class="q-title">${title}</div>
-    <div class="inline-options">
+    <div class="q-title" id="${name}-title">${title}</div>
+    <div class="inline-options" role="radiogroup" aria-labelledby="${name}-title">
       ${options.map(o=>`<label><input type="radio" name="${name}" value="${o.value}"> ${o.label}</label>`).join('')}
     </div>`;
   return wrap;
@@ -323,7 +324,7 @@ function resetStatePart(key){
    ========================= */
 function renderMiniSummary(){
   if(!miniSummaryEl) return;
-  let html = '<div class="mini-title">الخلاصة</div>';
+  let html = '';
 
   const data = [];
   const ota = FIELDS.otaName();
@@ -369,7 +370,7 @@ function renderMiniSummary(){
   }
 
   if(steps.length){
-    html += '<div class="mini-section is-steps"><strong>الخطوات المتبعه:</strong><ul>';
+    html += '<div class="mini-section is-steps"><strong>الخطوات المتّبعة</strong><ul>';
     steps.forEach(s=> html += `<li>${esc(s)}</li>`); html += '</ul></div>';
   }
 
@@ -379,11 +380,11 @@ function renderMiniSummary(){
     .filter(Boolean);
 
   if(reqs.length){
-    html += '<div class="mini-section is-req"><strong>المطلوب:</strong><ul>';
+    html += '<div class="mini-section is-req"><strong>الإجراءات المطلوبة</strong><ul>';
     reqs.forEach(r=> html += `<li>${esc(r)}</li>`); html += '</ul></div>';
   }
   miniSummaryEl.innerHTML = html;
-
+  updateFlowStage(reqs.length ? 'ready' : state.type ? 'answer' : 'choose');
   updateCopyState();
 }
 
@@ -424,8 +425,10 @@ function buildPQ(){
   const wrap = document.createElement('div');
   wrap.className='case-grid';
   PQ_CASES.forEach(c=>{
-    const d=document.createElement('div');
-    d.className='case';
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'case';
+    d.setAttribute('aria-pressed', 'false');
     d.textContent = c.label;
     d.onclick=()=>selectPQCase(c, d);
     wrap.appendChild(d);
@@ -435,8 +438,10 @@ function buildPQ(){
 }
 
 function selectPQCase(c, node){
-  document.querySelectorAll('.case').forEach(x=>x.classList.remove('active'));
-  node.classList.add('active');
+  document.querySelectorAll('.case').forEach(button => {
+    button.classList.toggle('active', button === node);
+    button.setAttribute('aria-pressed', String(button === node));
+  });
   const old = document.querySelector('.q-after-grid'); if(old) old.remove();
   resetRequired();
   ensureColdNote();
@@ -1577,29 +1582,27 @@ function resetAll(){
 }
 
 /* التحكم العام في اختيار نوع الشكوى */
-document.querySelectorAll('input[name="ctype"]').forEach(input=>{
-  input.addEventListener('change', (e)=>{
-    clear(questionsEl); resetRequired();
-    resetStatePart('pq'); resetStatePart('mi'); resetStatePart('wt'); resetStatePart('replacement');
-
-    const v = e.target.value;
-    if(v==='pq') buildPQ();
-    else if(v==='missing') buildMissing();
-    else if(v==='wt') buildWT();
-    else if(v==='replacement') buildReplacement();
-  });
-});
-document.addEventListener('change', (e)=>{
-  const t = e.target;
-  if(!t || t.name!=='ctype') return;
+function startComplaintType(type){
   clear(questionsEl); resetRequired();
   resetStatePart('pq'); resetStatePart('mi'); resetStatePart('wt'); resetStatePart('replacement');
 
-  const v = t.value;
-  if(v==='pq') buildPQ();
-  else if(v==='missing') buildMissing();
-  else if(v==='wt') buildWT();
-  else if(v==='replacement') buildReplacement();
+  if(type==='pq') buildPQ();
+  else if(type==='missing') buildMissing();
+  else if(type==='wt') buildWT();
+  else if(type==='replacement') buildReplacement();
+
+  const questionsTitle = document.getElementById('questions-heading');
+  if (questionsTitle.getBoundingClientRect().top > window.innerHeight - 125) {
+    questionsTitle.scrollIntoView({block:'start'});
+  }
+}
+document.querySelectorAll('input[name="ctype"]').forEach(input=>{
+  input.addEventListener('change', ()=>startComplaintType(input.value));
+  input.addEventListener('click', ()=>{
+    if(input.checked && input.value === state.type && !questionsEl.childElementCount){
+      startComplaintType(input.value);
+    }
+  });
 });
 
 /* =========================
@@ -1613,6 +1616,8 @@ btnEnd && btnEnd.addEventListener('click', ()=>{
 btnCopy && btnCopy.addEventListener('click', async()=>{
   if(!FIELDS.otaName()){
     showToast('برجاء كتابة اسم المنتج حتى يتم النسخ', 'error');
+    markInvalidEl(otaEl);
+    otaEl?.focus();
     return;
   }
   try{
@@ -1627,54 +1632,57 @@ btnSave && btnSave.addEventListener('click', ()=>{
   saveCurrentDraft();
 });
 
-/* ============ UI Enhancements: Progress + Theme ============ */
-(function(){
-  const root = document.body;
+/* حالة التذكرة وألوان الواجهة والتقدم في الأسئلة */
+const workspace = document.querySelector('.workspace');
+const flowSteps = document.querySelectorAll('[data-flow]');
+const flowStatus = document.getElementById('flowStatus');
 
-  document.querySelectorAll('.swatch[data-swatch]').forEach(s=>{
-    const savedBrand = localStorage.getItem('brand');
-    if (savedBrand) root.setAttribute('data-brand', savedBrand);
-    s.addEventListener('click', ()=>{
-      const v = s.getAttribute('data-swatch');
-      root.setAttribute('data-brand', v === 'green' ? '' : v);
-      if (v === 'green') localStorage.removeItem('brand');
-      else localStorage.setItem('brand', v);
-    });
+function updateFlowStage(stage){
+  if(workspace.dataset.stage === stage) return;
+  workspace.dataset.stage = stage;
+  flowSteps.forEach(step => {
+    if(step.dataset.flow === stage) step.setAttribute('aria-current', 'step');
+    else step.removeAttribute('aria-current');
   });
+  flowStatus.textContent = stage === 'ready' ? 'الإجراءات المطلوبة جاهزة في الخلاصة.' : '';
+}
 
-  const card = document.getElementById('qaCard');
-  function ensureProgressEl(){
-    if (!card) return null;
-    let p = card.querySelector('#qaProgress');
-    if (!p){
-      const frag = document.createElement('div');
-      frag.className = 'thin-progress';
-      frag.id = 'qaProgress';
-      frag.innerHTML = '<div class="bar"></div>';
-      card.prepend(frag); p = frag;
-    }
-    return p;
+(function setupTheme(){
+  const picker = document.querySelector('.theme-picker');
+  const swatches = [...picker.querySelectorAll('[data-swatch]')];
+  function applyTheme(brand){
+    document.body.dataset.brand = brand;
+    swatches.forEach(swatch => swatch.setAttribute('aria-pressed', String(swatch.dataset.swatch === brand)));
   }
-  function computeProgress(){
-    if (!card) return;
-    const p = ensureProgressEl(); if (!p) return;
-    const blocks = Array.from(card.querySelectorAll('.q-block'));
-    if (!blocks.length){ p.querySelector('.bar').style.width = '0%'; return; }
-    let answered = 0;
-    blocks.forEach(b=>{
-      const anyChecked = b.querySelector('input[type="radio"]:checked, input[type="checkbox"]:checked, select option:checked');
-      const anyFilled  = Array.from(b.querySelectorAll('input[type="text"], textarea')).some(el => el.value && el.value.trim());
-      if (anyChecked || anyFilled) answered++;
-    });
-    const percent = Math.round((answered / blocks.length) * 100);
-    p.querySelector('.bar').style.width = percent + '%';
+  applyTheme(localStorage.getItem('brand') || 'green');
+  swatches.forEach(swatch => swatch.addEventListener('click', () => {
+    const brand = swatch.dataset.swatch;
+    applyTheme(brand);
+    if(brand === 'green') localStorage.removeItem('brand');
+    else localStorage.setItem('brand', brand);
+    picker.open = false;
+    picker.querySelector('summary').focus();
+  }));
+})();
+
+(function setupQuestionProgress(){
+  const bar = document.querySelector('#qaProgress .bar');
+  function updateProgress(){
+    const blocks = [...questionsEl.querySelectorAll('.q-block')].filter(block =>
+      block.querySelector('input, textarea, select')
+    );
+    const answered = blocks.filter(block =>
+      block.querySelector('input:checked, select option:checked') ||
+      [...block.querySelectorAll('input[type="text"], textarea')].some(input => input.value.trim())
+    ).length;
+    const percent = workspace.dataset.stage === 'ready' ? 100 :
+      blocks.length ? Math.round((answered / blocks.length) * 100) : 0;
+    bar.style.width = percent + '%';
   }
-  if (card){
-    ensureProgressEl();
-    card.addEventListener('change', computeProgress);
-    card.addEventListener('input', computeProgress);
-    setTimeout(computeProgress, 300);
-  }
+  new MutationObserver(updateProgress).observe(questionsEl, {childList:true, subtree:true});
+  new MutationObserver(updateProgress).observe(workspace, {attributes:true, attributeFilter:['data-stage']});
+  questionsEl.addEventListener('change', updateProgress);
+  questionsEl.addEventListener('input', updateProgress);
 })();
 
 /* =========================
@@ -1720,12 +1728,16 @@ function deleteDraft(id){
 }
 function renderDrafts(filter=''){
   if(!draftsListEl) return;
-  const list = readDrafts().sort((a,b)=>b.ts - a.ts).filter(d=> !filter || (d.customer||'').includes(filter));
+  const search = filter.toLowerCase();
+  const list = readDrafts().sort((a, b) => b.ts - a.ts).filter(draft =>
+    [draft.customer, draft.fields?.otaName, draft.fields?.otherNotes]
+      .some(value => String(value ?? '').toLowerCase().includes(search))
+  );
   draftsListEl.innerHTML = '';
   if(!list.length){
     const li = document.createElement('div');
     li.className='draft-empty';
-    li.textContent='لا توجد مسودات بعد.';
+    li.textContent = search ? 'لا توجد مسودات مطابقة للبحث.' : 'لا توجد مسودات بعد.';
     draftsListEl.appendChild(li);
     return;
   }
@@ -1734,18 +1746,19 @@ function renderDrafts(filter=''){
     li.className='draft-item';
     li.innerHTML = `
       <div class="draft-top">
-        <a class="draft-link" href="javascript:void(0)">${esc(d.customer || 'بدون رقم')}</a>
-        <span class="draft-meta">${formatTS(d.ts)}</span>
+        <button class="draft-link" type="button">${esc(d.fields?.otaName || d.customer || 'مسودة بدون اسم')}</button>
+        <span class="draft-meta" dir="ltr">${esc(formatTS(d.ts))}</span>
       </div>
       <div class="draft-actions">
-        <button class="draft-del">حذف</button>
+        <button class="draft-del" type="button">حذف</button>
       </div>`;
     li.querySelector('.draft-link').addEventListener('click', ()=>openDraftInNewTab(d.id));
     li.querySelector('.draft-del').addEventListener('click', ()=>deleteDraft(d.id));
     draftsListEl.appendChild(li);
   });
 }
-draftsToggle && draftsToggle.addEventListener('click', ()=> draftsSidebar?.classList.toggle('collapsed'));
+document.getElementById('draftsOpen').addEventListener('click', () => draftsSidebar.showModal());
+draftsToggle.addEventListener('click', () => draftsSidebar.close());
 draftsSearch && draftsSearch.addEventListener('input', ()=> renderDrafts(draftsSearch.value.trim()));
 
 /* تحميل مسودة من ?draft= */
@@ -1761,6 +1774,9 @@ function loadDraftByIdFromURL(){
     if(otaEl) otaEl.value = d.fields?.otaName ?? '';
 
     state.type = (d.type==='delay') ? null : (d.type || null);
+    document.querySelectorAll('input[name="ctype"]').forEach(input => {
+      input.checked = input.value === state.type;
+    });
     if(d.state){
       state.pq = d.state.pq || state.pq;
       state.mi = d.state.mi || state.mi;
