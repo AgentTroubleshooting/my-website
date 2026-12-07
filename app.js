@@ -482,8 +482,6 @@ function selectPQCase(c, node){
           state.pq.pay = (pp.value==='prepaid')?'دفع مسبق "Online Payment"':'كاش - فيزا';
           renderMiniSummary();
 
-          if(pp.value==='prepaid'){ addResult(pqTicket(c)); return; }
-
           if(c.fishGate){
             const qKind = radioQuestion({
               title:'هل المنتج:',
@@ -547,7 +545,7 @@ function withClientReturnReplacePQ(caseObj, mount){
           }else{
             addResult(replacementOrderLine());
             addResult('ترحيل موعد التوصيل فترة واحدة.');
-            addResult('إضافة تعليق "خاص بشكوى".');
+            addResult('إضافة تعليق "Related to Complaint".');
             addResult(`عمل تيكت شكوي  بالتصنيف ويتم أضافة PDF بالشكوي
 ${pqTicket(caseObj)}`);
           }
